@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impostazioni</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .bottoneGrande {
+      width: 100%;
+      padding: 25px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 10px;
+      background-color: #2196F3;
+    }
+
+      .bottoneGrande:hover {
+        background-color: #1976D2;
+      }
+    .container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 320px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    #navigazione {
+      display: flex;
+      justify-content: center; /* centrati */
+      gap: 20px; /* spazio tra i bottoni */
+      margin-top: 20px;
+    }
+
+    #conferma {
+      display: flex;
+      justify-content: center; /* centrati */
+      gap: 20px; /* spazio tra i bottoni */
+      margin-top: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+      button:hover {
+        background-color: #45a049;
+      }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Impostazioni</h1>
+    <form>
+      <div class="form-group" id="camponomegiocatore" hidden>
+        <label for="Parola">Nome giocatore</label>
+        <input type="text" id="nomegiocatore" name="nomegiocatore"
+               oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()" required>
+      </div>
+      <div class="form-group" id="numerogiocatori">
+        <label for="giocatori">Numero giocatori</label>
+        <input type="text" id="giocatori" name="giocatori"
+               inputmode="numeric" pattern="[0-9]+"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+      </div>
+
+      <div class="form-group" id="numeroimpostori">
+        <label for="impostori">Numero impostori</label>
+        <input type="text" id="impostori" name="impostori"
+               inputmode="numeric" pattern="[0-9]+"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+      </div>
+
+      <div class="form-group" id="contenitoredifficolta" >
+        <label id="lbldifficolta" for="difficolta">Selezionare Difficoltà</label>
+        <select id="selezionadifficolta">
+          <option value="facile" selected>FACILE</option>
+          <option value="medio">MEDIO</option>
+          <option value="difficile">DIFFICILE</option>
+          <option value="allenatori">ALLENATORI</option>
+        </select>
+  
+
+      </div>
+      <button id="bottoneAvanti" type="button">Avanti</button>
+      <button id="bottoneInizia" hidden type="button">Inizia</button>
+
+
+
+
+      <div class="form-group" id="contenitoreParola" hidden>
+
+        <button id="btnMostraParola" type="button" class="bottoneGrande">
+          MOSTRA LA PAROLA
+        </button>
+
+
+
+      </div>
+      <div class="form-group" id="contenitoreIndovinareimpostore" hidden>
+        <label id="lblimpostori" for="impostori">Selezionare Impostore</label>
+        <select id="indovinareimpostore"></select>
+        <button id="confermaimpostore" type="button">Conferma Impostore</button>
+
+
+        <input type="text" id="indovinaregiocatore" name="indovinaregiocatore"
+               oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()"
+               hidden>
+        <button id="confermagiocatore" type="button" hidden>Conferma Giocatore</button>
+
+      </div>
+      <div class="form-group" id="contenitorenuovoround" hidden>
+
+        <button id="nuovoround" type="button">Inizia nuovo round</button>
+        <button id="finepartita" type="button">Fine Partita</button>
+
+
+
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>
+<script>
+  const btnAvanti = document.getElementById("bottoneAvanti");
+  const btnInizia = document.getElementById("bottoneInizia");
+
+  const NomiGiocatori = [];
+  let arrayimpostori = [];
+  const camponomegiocatore = document.getElementById("camponomegiocatore");
+  const inputNomeGiocatore = document.getElementById("nomegiocatore");
+  const mostraparola = document.getElementById("btnMostraParola");
+  const contenitoreparola = document.getElementById("contenitoreParola");
+  let numerogiocatori = 0;
+  let numeroimpostori= 0;
+  let conteggionomi = 2;
+  let round = 1;
+  let numeroclickbottone = 2;
+  let indovinareimpostore = document.getElementById("indovinareimpostore");
+  const contenitoreindovinareimpostore = document.getElementById("contenitoreIndovinareimpostore");
+  const confermaimpostore = document.getElementById("confermaimpostore");
+  const confermagiocatore = document.getElementById("confermagiocatore");
+  const selezionadifficolta = document.getElementById("selezionadifficolta");
+  const indovinaregiocatori = document.getElementById("indovinaregiocatore");
+  const lblimpostori = document.getElementById("lblimpostori");
+  const nomiimpostori = [];
+  let esitopartita = 0;
+  let classifica = [];
+  const punteggioassegnato = 0;
+  const contenitorenuovoround = document.getElementById("contenitorenuovoround");
+  const nuovoround = document.getElementById("nuovoround");
+  const finepartita = document.getElementById("finepartita");
+  let giocatoremisterioso = '';
+  let listagiocatorimisteriosi = [];
+  const lbldifficolta = document.getElementById("lbldifficolta");
+  const contenitoredifficolta = document.getElementById("contenitoredifficolta");
+ 
+  const giocatorefacile= [
+    "MALDINI", "BARESI", "DELPIERO", "TOTTI", "PIRLO", "BAGGIO", "BUFFON", "CANNAVARO", "ROSSI", "ROMARIO",
+    "RONALDO", "RONALDINHO", "IBRAHIMOVIC", "MESSI", "KAKA", "RIVALDO", "INIESTA", "XAVI", "RAMOS", "TONI",
+    "INZAGHI", "ADRIANO", "ROONEY", "HENRY", "POGBA", "VIALLI", "ROMAGNOLI", "BATISTUTA", "TREZEGUET", "ICARDI",
+    "CAVANI", "SUAREZ", "BARZAGLI", "CHIELLINI", "MORATA", "DYBALA", "SAVICEVIC", "GULLIT", "VANBASTEN", "RIJKAARD",
+    "BENZEMA", "ZIDANE", "BECKHAM", "MARADONA", "SHEARER", "OWEN", "LEWANDOWSKI", "MULLER", "MODRIC", "KROOS",
+    "HAALAND", "MBAPPE", "NEYMAR", "ALVES", "ALBA", "PUYOL", "TERSTEGEN", "NEUER", "KLOSE", "LAHM",
+    "SCHWEINSTEIGER", "GOTZE", "KAHN", "LAMELA", "AGUERO", "TEVEZ", "FALCAO", "SON", "KANE", "ALISSON",
+    "EDERSON", "VANPERSIE", "DEBRUYNE", "HAZARD", "LUKAKU", "MANE", "SALAH", "FERDINAND", "VIDIC", "VIEIRA",
+    "ESSIEN", "KANTE", "FABREGAS", "GERRARD", "LAMPARD", "SCHMEICHEL", "YASHIN", "CRESPO", "MILITO", "ZANETTI",
+    "CAMBIASSO", "SEEDORF", "THURAM", "MATERAZZI", "NESTA", "COSTACURTA", "GATTUSO", "AMBROSINI", "CONTE", "SPALLETTI",
+    "ALLEGRI", "SIMEONE", "GUARDIOLA", "KLOPP", "ANCELOTTI", "MOURINHO", "FERGUSON", "WENGER", "TORRES", "FORLAN",
+    "GIGGS", "RAUL",  "ZOLA", "CRUYFF", "PLATINI", "PATO", "VERON", "JUNINHO", "DIDA",
+    "MAICON", "LUCIO", "SAMUEL", "GOMEZ", "HIGUAIN", "KOVACIC", "BROZOVIC", "PERISIC", "MANDZUKIC", "VIDAL",
+    "RAKITIC", "BUSQUETS", "PEDRI", "GAVI", "YAMAL", "BELLINGHAM", "FODEN", "PALMER", "STONES", "MAGUIRE",
+    "JAMES", "WHITE", "SALIBA", "KIMMICH", "DAVIES", "COMAN", "SANE", "GNABRY", "VLAHOVIC", "JOVIC",
+    "LOFTUSCHEEK", "BALE", "CASILLAS", "CARVAJAL", "ALONSO", "ISCO", "PEDRO", "MARCHISIO", "DEROSSI", "PJANIC",
+    "BONUCCI", "SKRINIAR", "ONANA", "HANDANOVIC", "SZCZESNY", "GODIN", "PEPE", "VARANE", "KIM", "DIER",
+    "ALABA", "KJAER", "TERRY", "COLE", "LUIZ", "FABINHO", "TIAGO", "XHAKA", "SHAQIRI", "GRIEZMANN",
+    "LLORENTE", "MERTENS", "INSIGNE", "ZACCAGNI", "IMMOBILE", "SCAMACCA"
+  ];
+  const giocatoremedio = [
+     "ABBIATI", "ABATE", "ACERBI", "AQUILANI", "ASTORI", "BALOTELLI", "BARRELLA", "BASTONI", "BELOTTI",
+    "BERARDI", "BERNARDESCHI", "BIRAGHI", "BONAVENTURA", "BORRIELLO", "CALHANOGLU", "CANDREVA", "CAPUTO", "CERCI", "CHIESA",
+    "CRISCITO", "CUTRONE", "DESTRO", "DIAMANTI", "DONNARUMMA", "ELSHAARAWY", "FLORENZI", "GABBIADINI", "GAGLIARDINI", "KEAN",
+    "LOCATELLI", "MANCINI", "PELLEGRINI", "PETAGNA", "POLITANO", "RASPADORI", "SENSI", "SORIANO", "SPINAZZOLA", "TONALI",
+
+    "ADAMS", "ALMIRON", "ANTONY", "AUBAMEYANG", "BELLINGHAM", "BERNAT", "BOATENG", "BRUNO", "CALVERTLEWIN", "CANCELO",
+    "CARRASCO", "CASEMIRO", "CAVALHO", "CHILWELL", "CLAUSS", "COENTRAO", "COUTINHO", "DAVID", "DEPAY", "DEULOFEU",
+    "DOUGLAS", "DZEKO", "ERIKSEN", "FELLAINI", "FERRAN", "FIRMINO", "FOFANA", "FRED", "GABRIEL", "GAKPO",
+    "GREALISH", "GUENDOUZI", "GUNDOGAN", "HALLER", "HAVERTZ", "HENDERSON", "HERMOSO", "HERRERA", "HOJBJERG", "JESUS",
+    "JIMENEZ", "JORGINHO", "KALULU", "KULUSEVSKI", "KURZAWA", "LACAZETTE", "LAIMER", "LENGLET", "LODI", "LOZANO",
+    "MAHREZ", "MALEN", "MARTIAL", "MCKENNIE", "MILIK", "MINAMINO", "MOUNT", "MUDRYK", "NKUNKU", "NUNEZ",
+
+    "OSIMHEN", "OTAMENDI", "PAREDES", "PAVARD", "PEROTTI", "PISZCZEK", "PULISIC", "RAPHINHA", "RENATO", "RICE",
+    "RICHARLISON", "ROMERO", "RUBEN", "SANCHO", "SARR", "SCHICK", "SILVA", "SMALLING", "SOUCEK", "TAGLIAFICO",
+    "TAREMI", "TOLISSO", "TRAORE", "TRIPPIER", "UPAMECANO", "VARDY", "VELA", "WALKER", "WEGHORST", "WILLIAN",
+    "ZAHA", "ZINCHENKO", "ZOUMA", "KUDUS", "SABITZER", "FRATTESI", "SAMARDZIC", "KOSTIC", "BREMER", "DANILO",
+
+    "ANGUISSA", "LOBOTKA", "KVARATSKHELIA", "PASALIC", "KOOPMEINERS", "SCALVINI", "LOOKMAN", "EDER", "PROVEDEL", "PEREYRA",
+    "WALACE", "DIATTA", "SINGO", "DJIMSITI", "SAVIC", "GIMENEZ", "ALVAREZ", "MACALLISTER", "ENZO", "CAICEDO",
+    "LIVRAMENTO", "GUEHI", "EZE", "OLISE", "KUDUS", "MITOMA", "DOAN", "KUBO", "TADIĆ", "MILINKOVIC",
+    "BREKALO", "MAJER", "IVANUSEC", "SOSA", "VLAŠIC", "KALAJDZIC", "GRAVENBERCH", "BROBBEY", "TIMBER", "AKANJI",
+    "STANISIC", "ADEYEMI", "WIRTZ", "HAVERTZ", "SCHLOTTERBECK", "DAVIES", "DUMFRIES", "DEKETELAERE", "DEKETELARE", "LANG"
+  ];
+  const giocatoredifficile = [
+    "SIRIGU", "PERIN", "CRAGNO", "VICARIO", "PROVEDEL", "SPORTIELLO", "MIRANTE", "SEPE", "MONTIPO", "AUDERO",
+    "BASCHIROTTO", "CASALE", "CALDARA", "RUGANI", "ROMERO", "GATTI", "MANCOSU", "DARMIAN", "PARISI", "BIRINDELLI",
+    "DIAMANTI", "VERDI", "PELUSO", "SANTON", "ZORTEA", "VALERI", "VENUTI", "RANIERI", "OKOLI", "SCALVINI",
+    "COLPANI", "FAGIOLI", "RICCI", "ROVELLA", "MAZZITELLI", "MAGGIORE", "MANDRAGORA", "BOVE", "FOLORUNSHO", "LOVRIC",
+    "SAMARDZIC", "PESSINA", "MIRETTI", "ZANOLI", "BERTOLACCI", "STURARO", "VIVIANI", "BARAK", "PASALIC", "ILIC",
+    "BREKALO", "SOSA", "IVANUSEC", "MAJER", "KALADZE", "LAIMER", "SABITZER", "GRILLITSCH", "WIMMER", 
+    "ANDERSEN", "MAEHLE",  "HOLGATE",  "TARKOWSKI", "MINGS", "GUEHI", "KILMAN", "DUNK",
+    "LIVRAMENTO", "MITCHELL", "CASTAGNE", "DENDONCKER", "TIELEMANS", "ONANA", "DOUKOURE", "NDIDI", "IWOBI", "MCGINN",
+    "BARKLEY", "LINGARD", "BOWEN", "BARNES", "MADUEKE", "ELANGA", "HUDSON", "BROJA", "SOLANKE", "BAMFORD",
+     "CHUKWUEZE", "KUDUS", "MITOMA",  "KUBO", "OKAFOR", "EMBOLO", "VARGAS", 
+    "WEGHORST", "MALEN", "ADEYEMI", "NMECHA", "BEIER", "FREULER", "ZAKARIA", "RODRIGUEZ", "SOW", "XHAKA",
+    "COQUELIN", "PAREJO", "MERINO", "SOLER", "OLMO", "PEDROSA", "MINGUEZA", "MORLANES", "DARDER", "MAYORAL",
+    "ARAUJO", "BADIASHILE",  "UPAMECANO", "KONATE", "KEHRER", "GUEYE", "FOFANA", "SARR", "MENDY",
+    "CLAUSS", "TAGLIAFICO", "ESTUPINAN", "MOLINA", "MONTIEL", "ACUNA", "MEDINA", "QUARTA", "PALACIOS", "DEPAUL",
+    "MACALLISTER", "ENZO", "PAREDES",  "CORREA", "DYBALA", "DIATTA", "SINGO", "DJIMSITI", "LOOKMAN",
+    "KOOPMEINERS", "DEKETELAERE", "LANG", "TIMBER", "AKANJI", "STANISIC", "SCHLOTTERBECK", "DAVIES", "DUMFRIES", "FRIMPONG",
+     "MAZRAOUI", "MBABU", "LAZARO", "LIVAKOVIC", "TRUBIN", "RAJKOVIC", "SKORUPSKI", "DRAGOWSKI", "MUSSO"
+  ];
+  const allenatori = [
+    "ANCELOTTI", "ALLEGRI", "CONTE", "SPALLETTI", "SARRI",
+    "MAZZARRI", "GASPERINI", "RANIERI", "PIOLI", "GATTUSO",
+     "PRANDELLI", "ZACCHERONI", "CAPELLO", "LIPPI",
+    "VENTURA", "DONADONI", "GUIDOLIN", "BALLARDINI", "COSMI",
+    "MIHAJLOVIC", "DELNERI", "JURIC", "TUDOR", "ITALIANO",
+    "BARONI", "STROPPA", "SOTTIL", "PECCHIA", "DIONISI",
+    "MARESCA", "LONGO", "NESTA", "GROSSO", "FERRARA",
+    "BROCCHI", "FONSECA", "MONTELLA", "DI FRANCESCO", "FARINA",
+    "COLANTUONO", "NOVELLINO", "IACHINI", "REJA", "SONETTI",
+    "ULIVIERI", "MAIFREDI", "CAGNI", "ZENGA", 
+    "MARAN", "CORINI", "DECANIO", 
+    "TERIM",  "CAMOLESE", "MUTTI",
+    "TESSER", "BERGODI", 
+    "AGLIETTI", "GASPARINI", 
+    "CARBONE", "DICARLO", "BERETTA", 
+    "MAZZONE", "ZOFF", "TRAPATTONI", "LIEDHOLM", "RADICE",
+    "SACCHI", "VICINI", "EVANI", "ALBERTINI", "TACCHINARDI",
+    "CASIRAGHI", "CANNAVARO", "INZAGHI", "PIRLO", "MONTOLIVO",
+    "STANKOVIC", 
+    "MANCINI", 
+
+    "LOMBARDO", "ROMA", "MARCHESI",
+    "SERGIOCONCEICAO", "FONSECA", "DEZERBI", "INZAGHI", 
+    "ZACCHERONI", "PRANDELLI", "GUIDOLIN", "BALLARDINI", "GATTUSO",
+    "MAZZARRI", "RANIERI", "ALLEGRI", "CONTE", "SPALLETTI"
+  ];
+  function classificaDecrescenteCasuale(numeri) {
+    return numeri
+      .map((val, idx) => ({ val, idx, rand: Math.random() }))
+      .sort((a, b) => {
+        if (b.val !== a.val) {
+          return b.val - a.val; // ordine decrescente
+        }
+        return a.rand - b.rand; // parimerito → ordine casuale
+      })
+      .map(item => item.idx);
+  }
+
+
+  function estraiNumeri(m, n) {
+
+    if (n > m) {
+      throw new Error("Non puoi estrarre più numeri di quanti disponibili");
+    }
+
+    // Creo array [1, 2, 3, ..., m]
+    const numeri = Array.from({ length: m }, (_, i) => i + 1);
+
+    // Mischio l'array (Fisher-Yates shuffle)
+    for (let i = numeri.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [numeri[i], numeri[j]] = [numeri[j], numeri[i]];
+    }
+
+    // Prendo i primi n
+    return numeri.slice(0, n);
+  }
+  function AggiornaClassifica(esito) {
+    const numeri = Array.from({ length: numerogiocatori }, (_, i) => i + 1);
+    if (esito == 0) {
+
+      numeri.forEach(elemento => {
+        if (!arrayimpostori.includes(elemento)) {
+          classifica[elemento - 1] = classifica[elemento - 1] + 1;
+
+        }
+
+
+      });
+
+    }
+    else {
+      numeri.forEach(elemento => {
+        if (arrayimpostori.includes(elemento)) {
+          classifica[elemento - 1] = classifica[elemento - 1] + 3;
+
+        }
+      });
+    }
+    errori = 0;
+    impostoriindovinati = 0;
+  }
+  btnAvanti.addEventListener("click", function () {
+
+    const impostori = parseInt(document.getElementById("impostori").value);
+    const giocatori = parseInt(document.getElementById("giocatori").value);
+
+
+    if (!impostori || !giocatori ) {
+      alert("Inserisci tutti i valori numerici richiesti!");
+      return;
+    }
+
+    if (impostori > giocatori) {
+      alert("Il numero di impostori non può superare il numero di giocatori");
+      return;
+    }
+
+    if (impostori < 1) {
+      alert("Deve essere presente almeno un impostore");
+      return;
+    }
+
+    if (giocatori < 2) {
+      alert("Devono essere presenti almeno 2 giocatori");
+      return;
+    }
+    if (selezionadifficolta.value == "facile") {
+      listagiocatorimisteriosi = giocatorefacile
+    }
+    if (selezionadifficolta.value == "medio") {
+      listagiocatorimisteriosi = giocatoremedio
+    }
+    if (selezionadifficolta.value == "difficile") {
+      listagiocatorimisteriosi = giocatoredifficile
+    }
+    if (selezionadifficolta.value == "allenatori") {
+      listagiocatorimisteriosi = allenatori
+    }
+    const randomIndex = Math.floor(Math.random() * listagiocatorimisteriosi.length);
+    giocatoremisterioso= listagiocatorimisteriosi[randomIndex];
+    numerogiocatori = giocatori;
+    classifica = new Array(numerogiocatori).fill(0);
+    lbldifficolta.hidden = true;
+    contenitoredifficolta.hidden = true;
+    numeroimpostori = impostori;
+    document.getElementById("camponomegiocatore").hidden = false;
+    document.getElementById("numeroimpostori").hidden = true;
+    selezionadifficolta.hidden = true;
+    document.getElementById("numerogiocatori").hidden = true;
+
+    btnAvanti.hidden = true;
+    btnInizia.hidden = false;
+    btnInizia.textContent = "Passa a giocatore 2";
+  });
+
+  btnInizia.addEventListener("click", function () {
+
+    const nome = inputNomeGiocatore.value.trim();
+    if (btnInizia.textContent !== "Inizia primo round") {
+
+     
+
+      if (!nome) {
+        alert("Inserire un nome");
+        return;
+      }
+
+      if (!NomiGiocatori.includes(nome)) {
+
+        NomiGiocatori.push(nome);
+        inputNomeGiocatore.value = "";
+
+        conteggionomi++;
+
+        if (conteggionomi > numerogiocatori) {
+          btnInizia.textContent = "Inizia primo round";
+        } else {
+          btnInizia.textContent = "Passa a giocatore " + conteggionomi;
+        }
+
+      } else {
+        alert("Il nome giocatore inserito è già presente in partita");
+      }
+
+    } else {
+      if (!nome) {
+        alert("Inserire un nome");
+        return;
+      }
+
+      if (!NomiGiocatori.includes(nome)) {
+
+        NomiGiocatori.push(nome);
+        inputNomeGiocatore.value = "";
+        document.querySelector("h1").textContent =`ROUND ` + round;
+        document.getElementById("camponomegiocatore").hidden = true;
+        contenitoreparola.hidden = false;
+       mostraparola.textContent = NomiGiocatori[0] + " clicca per vedere la tua parola";
+        arrayimpostori = estraiNumeri(numerogiocatori, numeroimpostori);
+        btnInizia.hidden = true;
+        NomiGiocatori.forEach(elemento => {
+
+          const option = document.createElement("option");
+          option.value = elemento;
+          option.textContent = elemento;
+
+          indovinareimpostore.appendChild(option);
+
+        });
+        arrayimpostori.forEach(elemento => {
+
+          nomiimpostori.push(NomiGiocatori[elemento-1])
+
+        });
+      } else {
+        alert("Il nome giocatore inserito è già presente in partita");
+      }
+
+    }
+  });
+
+  mostraparola.addEventListener("click", function () {
+    if ((numeroclickbottone-1 ) / 2 < numerogiocatori) {
+      if (numeroclickbottone % 2 === 0) {
+
+        if (arrayimpostori.includes(numeroclickbottone / 2)) {
+          mostraparola.style.background = "red"
+          if ((numeroclickbottone) / 2 == numerogiocatori) {
+            mostraparola.textContent = "SEI L'IMPOSTORE\nClicca un' altra volta per passare alla votazione "
+          } else {
+            mostraparola.textContent = "SEI L'IMPOSTORE\nClicca un' altra volta e passa il telefono ad " + NomiGiocatori[numeroclickbottone / 2];
+          }
+
+        } else {
+          mostraparola.style.background = "green"
+          if ((numeroclickbottone) / 2 == numerogiocatori) {
+            mostraparola.textContent = "Il giocatore è " + giocatoremisterioso + "\nClicca un' altra volta per passare alla votazione "
+          } else {
+            mostraparola.textContent = "Il giocatore è " + giocatoremisterioso + "\nClicca un' altra volta e passa il telefono ad " + NomiGiocatori[numeroclickbottone / 2];
+          }
+        }
+
+
+
+      }
+      else {
+        mostraparola.style.background = "#2196F3";
+        mostraparola.textContent = NomiGiocatori[(numeroclickbottone - 1) / 2] + " clicca per vedere la tua parola";
+      }
+      numeroclickbottone = numeroclickbottone + 1;
+    } else {
+      numeroclickbottone = 0;
+      contenitoreparola.hidden = true;
+      contenitoreindovinareimpostore.hidden = false;
+      lblimpostori.hidden = false;
+      indovinareimpostore.hidden = false;
+      confermaimpostore.hidden = false;
+      indovinaregiocatori.hidden = true;
+      confermagiocatore.hidden = true;
+      const giocatoreiniziale = NomiGiocatori[estraiNumeri(numerogiocatori, 1)[0] - 1];
+      document.querySelector("h1").textContent = `ROUND ` + round + " Inizia " + giocatoreiniziale;
+    }
+
+
+  });
+  let errori = 0;
+  let impostoriindovinati = 0;
+  confermaimpostore.addEventListener("click", function () {
+
+    const valoreSelezionato = indovinareimpostore.value;
+
+    if (!valoreSelezionato) {
+      alert("Seleziona un giocatore");
+      return;
+    }
+
+    // Controllo prima di rimuovere
+    const eraImpostore = nomiimpostori.includes(valoreSelezionato);
+   
+    // Ora rimuovo l'opzione dalla tendina
+    const index = indovinareimpostore.selectedIndex;
+    if (index !== -1) {
+      indovinareimpostore.remove(index);
+    }
+
+    if (eraImpostore) {
+
+      impostoriindovinati++;
+
+      if (impostoriindovinati === numeroimpostori) {
+        alert("Avete trovato tutti gli impostori!");
+
+        lblimpostori.textContent = "Gli impostori possono provare ad indovinare il giocatore";
+        indovinareimpostore.hidden = true;
+        confermaimpostore.hidden = true;
+
+        indovinaregiocatori.hidden = false
+        confermagiocatore.hidden = false
+        
+      } else {
+        const impostorimancanti = numeroimpostori - impostoriindovinati;
+        alert("Era un impostore! Ne mancano altri " + impostorimancanti);
+      }
+
+    } else {
+      errori = errori + 1;
+      if (errori === (numerogiocatori-numeroimpostori)) {
+        alert("Non era un impostore, gli impostori hanno vinto!"); 
+        esitopartita = 1;
+        AggiornaClassifica(esitopartita);
+        contenitoreindovinareimpostore.hidden = true;
+        contenitorenuovoround.hidden = false;
+      }
+      else {
+        alert("Non era un impostore");
+      }
+    }
+
+  });
+  confermagiocatore.addEventListener("click", function () {
+    
+    if (indovinaregiocatori.value === giocatoremisterioso) {
+      alert("Giusto! Gli impostori hanno vinto");
+      esitopartita = 1;
+      AggiornaClassifica(esitopartita);
+      contenitoreindovinareimpostore.hidden = true;
+      contenitorenuovoround.hidden = false;
+
+    } else {
+      alert("Sbagliato! Il giocatore era " + giocatoremisterioso);
+      esitopartita = 0;
+      AggiornaClassifica(esitopartita);
+      contenitoreindovinareimpostore.hidden = true;
+      contenitorenuovoround.hidden = false;
+    }
+    lblimpostori.textContent = "Selezionare Impostore";
+  });
+  nuovoround.addEventListener("click", function () {
+
+    round++;
+    numeroclickbottone = 2;
+
+    nomiimpostori.length = 0;
+    impostoriindovinati = 0;
+    errori = 0;
+    const randomIndex = Math.floor(Math.random() * listagiocatorimisteriosi.length);
+    giocatoremisterioso = listagiocatorimisteriosi[randomIndex];
+    contenitorenuovoround.hidden = true;
+    document.querySelector("h1").textContent = `ROUND ` + round;
+
+    arrayimpostori = estraiNumeri(numerogiocatori, numeroimpostori);
+
+    arrayimpostori.forEach(elemento => {
+      nomiimpostori.push(NomiGiocatori[elemento - 1]);
+    });
+
+    contenitoreparola.hidden = false;
+    mostraparola.textContent = NomiGiocatori[0] + " clicca per vedere la tua parola";
+
+    indovinareimpostore.innerHTML = "";
+
+    NomiGiocatori.forEach(elemento => {
+      const option = document.createElement("option");
+      option.value = elemento;
+      option.textContent = elemento;
+      indovinareimpostore.appendChild(option);
+    });
+
+    mostraparola.style.background = "#2196F3";
+  });
+  finepartita.addEventListener("click", function () {
+
+    // Ottengo gli indici ordinati per punteggio decrescente (parimerito casuale)
+    const indiciOrdinati = classificaDecrescenteCasuale(classifica);
+
+    // Creo array finale nome + punteggio
+    const classificaFinale = indiciOrdinati.map(i => ({
+      nome: NomiGiocatori[i],
+      punteggio: classifica[i]
+    }));
+
+    // Pulisco tutto
+    document.querySelector(".container").innerHTML = `
+    <h1>CLASSIFICA FINALE</h1>
+    <div id="risultati"></div>
+  `;
+
+    const risultati = document.getElementById("risultati");
+
+    classificaFinale.forEach((giocatore, index) => {
+
+      const riga = document.createElement("div");
+      riga.style.display = "flex";
+      riga.style.justifyContent = "space-between";
+      riga.style.padding = "10px";
+      riga.style.margin = "5px 0";
+      riga.style.borderRadius = "8px";
+      riga.style.background = "#f2f2f2";
+      riga.style.fontWeight = "bold";
+
+      if (index === 0) riga.style.background = "gold";
+      if (index === 1) riga.style.background = "silver";
+      if (index === 2) {
+        riga.style.background = "#cd7f32";
+        riga.style.color = "white";
+      }
+
+      riga.innerHTML = `
+      <span>${index + 1}°</span>
+      <span>${giocatore.nome}</span>
+      <span>${giocatore.punteggio} pt</span>
+    `;
+
+      risultati.appendChild(riga);
+    });
+
+  });
+</script>
